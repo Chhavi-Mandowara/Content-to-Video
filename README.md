@@ -1,48 +1,42 @@
-# Content-to-Video (Gemini script → video)
+# Content-to-Video (Fully Automated Bridge)
 
-Turns a structured Gemini-style script (visual + narrator lines) into slide images, text-to-speech narration, and a single MP4.
+This project connects your **NotebookLM** research directly to a professional video generation pipeline.
 
 ## Prerequisites
 
-- **Python 3** (3.10+ recommended)
-- **FFmpeg** and **ffprobe** on your `PATH` (e.g. `brew install ffmpeg` on macOS)
-- **Internet access** while running: narration uses [gTTS](https://github.com/pndurette/gTTS) (Google’s text-to-speech), which calls Google’s servers
+- **Python 3.10+**
+- **FFmpeg** and **ffprobe**
+- **Gemini API Key** in `.env` (`GOOGLE_API_KEY=your_key_here`)
 
-## Project virtual environment
+## Fully Automated Workflow
 
-This repo includes a virtualenv under `video-pipeline/venv` with dependencies such as `gtts` and `Pillow`. If you need to recreate it:
+This workflow uses your **real Chrome browser** to comply with organizational security policies.
 
-```bash
-python3 -m venv video-pipeline/venv
-./video-pipeline/venv/bin/pip install gtts Pillow
-```
-
-## Create the video
-
-From the **repository root** (the folder that contains `gemini_to_video.py`):
+### 1. Launch Managed Chrome
+Close ALL existing Chrome windows first, then run this in your terminal to open a debuggable session:
 
 ```bash
-./video-pipeline/venv/bin/python3 gemini_to_video.py
+/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9222 --user-data-dir="/Users/chhavi.mandowara/Documents/Content-to-Video/chrome_session"
+```
+*Note: In that window, log in to your Google Account and open your NotebookLM.*
+
+### 2. Run the Script
+Open a **new terminal tab** and run:
+
+```bash
+./venv/bin/python3 -u notebook_to_video.py "YOUR_NOTEBOOK_URL" "Summarize my research into a 1-minute video script"
 ```
 
-The script runs five steps: parse script → build slide data → render PNG slides → generate `narration.mp3` → mux `final_video.mp4`.
-
-## Customize your content
-
-Edit `gemini_to_video.py` and replace the text inside the `GEMINI_SCRIPT = """ ... """` block. Use lines like:
-
-- `[Visual: ...]` — description used for slide titles and layout hints  
-- `[Audio - Narrator:] ...` — spoken narration (combined into one TTS track)
-
-## Output files
-
-| Output | Location |
-|--------|----------|
-| Final video | `final_video.mp4` (next to `gemini_to_video.py`) |
-| Slide PNGs | `output/slides/slide1.png`, `slide2.png`, … |
-| Narration audio | `output/narration.mp3` |
+**The script will:**
+1.  Connect to your open Chrome window.
+2.  Type your query into the NotebookLM chat box.
+3.  Wait for the AI to finish responding (30s).
+4.  Extract the text and send it to **Gemini 1.5 Flash**.
+5.  Generate the video script, slides, and audio.
+6.  Create `final_video.mp4` automatically.
 
 ## Troubleshooting
 
-- **`gTTS` / connection errors:** Check network and proxy settings; gTTS must reach Google.
-- **FFmpeg errors:** Confirm `ffmpeg` and `ffprobe` work: `ffmpeg -version` and `ffprobe -version`.
+- **Chrome Connection Error**: Ensure all other Chrome instances are closed before running the launch command.
+- **Selector Timeout**: If the UI changes, you may need to update the scraping selectors in `notebook_to_video.py`.
+- **Missing Module**: Run `pip install playwright && playwright install chromium` if you see a `ModuleNotFoundError`.

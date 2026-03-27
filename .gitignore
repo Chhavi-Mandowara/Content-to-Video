@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Project specific
+output/
+chrome_session/
+final_video.mp4
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

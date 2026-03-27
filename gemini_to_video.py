@@ -14,6 +14,7 @@ import os
 import re
 import subprocess
 import textwrap
+import shutil
 from PIL import Image, ImageDraw, ImageFont
 from gtts import gTTS
 
@@ -360,13 +361,22 @@ def build_video(slide_paths):
 # │  RUN                                                                      │
 # └────────────────────────────────────────────────────────────────────────────┘
 
-if __name__ == "__main__":
+def run_pipeline(script_text):
+    """
+    Run the full video generation pipeline for a given script.
+    """
+    # CLEAR PREVIOUS OUTPUTS
+    if os.path.exists(OUTPUT_DIR):
+        print(f"Cleaning up previous output in {OUTPUT_DIR}...")
+        shutil.rmtree(OUTPUT_DIR)
+    
+    os.makedirs(SLIDES_DIR, exist_ok=True)
     print("\n" + "="*60)
     print("   GEMINI SCRIPT  →  VIDEO")
     print("="*60)
 
     print("\n── 1/5 Parse script")
-    scenes = parse_script(GEMINI_SCRIPT)
+    scenes = parse_script(script_text)
     print(f"   {len(scenes)} scenes found")
 
     print("\n── 2/5 Generate slide data")
@@ -385,3 +395,7 @@ if __name__ == "__main__":
     print("\n" + "="*60)
     print(f"   DONE → {VIDEO_PATH}")
     print("="*60 + "\n")
+
+
+if __name__ == "__main__":
+    run_pipeline(GEMINI_SCRIPT)
